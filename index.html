@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stacja pogodowa — Warszawa</title>
+<style>
+html,body{margin:0;padding:0;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
+body{max-width:760px;margin:0 auto;padding:14px 18px 20px}
+header{border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
+h1{font-size:25px;margin:0;letter-spacing:1px}
+.small{font-size:13px}
+.muted{color:#444}
+.top{display:table;width:100%;margin:12px 0}
+.temp,.conditions{display:table-cell;vertical-align:middle}
+.temp{font-size:48px;font-weight:bold;width:52%}
+.conditions{text-align:right;font-size:16px}
+.stats{border-top:1px solid #777;border-bottom:1px solid #777;padding:9px 0;margin:10px 0;display:table;width:100%}
+.stat{display:table-cell;text-align:center;width:25%;font-size:14px}
+.stat b{display:block;font-size:18px;margin-bottom:3px}
+h2{font-size:18px;margin:16px 0 4px;border-bottom:1px solid #777;padding-bottom:4px}
+.chart{width:100%;height:145px;display:block}
+.chart text{font-family:Arial,Helvetica,sans-serif;fill:#000;font-size:10px}
+.chart .grid{stroke:#999;stroke-width:1;stroke-dasharray:3 3}
+.chart .line{fill:none;stroke:#000;stroke-width:2.5}
+.chart .zero{stroke:#000;stroke-width:1}
+.legend{font-size:12px;margin:0 0 6px}
+.note{font-size:11px;color:#444;margin-top:12px;border-top:1px solid #777;padding-top:7px}
+#status{font-size:13px;margin:8px 0}
+button{font-size:15px;background:#fff;color:#000;border:1px solid #000;padding:7px 12px}
+@media (max-width:500px){body{padding:10px}.temp{font-size:42px}.stat b{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+<h1>WARSZAWA</h1>
+<div class="small muted">STACJA POGODOWA · <span id="updated">Ładowanie danych…</span></div>
+</header>
+<div class="top">
+ <div class="temp" id="temperature">—°C</div>
+ <div class="conditions"><div id="description">Pobieranie prognozy</div><div class="small" id="feels">Odczuwalna: —</div></div>
+</div>
+<div class="stats">
+ <div class="stat"><b id="wind">—</b>WIATR km/h</div>
+ <div class="stat"><b id="humidity">—</b>WILGOTNOŚĆ</div>
+ <div class="stat"><b id="pressure">—</b>CIŚNIENIE hPa</div>
+ <div class="stat"><b id="rain">—</b>OPAD mm</div>
+</div>
+<h2>Temperatura · ostatnie 48 godzin</h2>
+<div class="legend">Temperatura powietrza na wysokości 2 m · °C</div>
+<svg id="tempChart" class="chart" viewBox="0 0 600 145" preserveAspectRatio="none"></svg>
+<h2>Zmiana ciśnienia · ostatnie 48 godzin</h2>
+<div class="legend">Zmiana względem pierwszego punktu wykresu · hPa</div>
+<svg id="pressureChart" class="chart" viewBox="0 0 600 145" preserveAspectRatio="none"></svg>
+<div id="status">Łączenie z serwisem pogodowym…</div>
+<button onclick="loadWeather()">Odśwież teraz</button>
+<div class="note">Dane modelowe Open-Meteo, lokalizacja: Warszawa. Wykres pokazuje przebieg modelu dla minionych godzin, a nie pomiar z prywatnego czujnika. Strona odświeża dane co 30 minut, jeśli pozostaje otwarta.</div>
+<script type="text/javascript">
+var LAT=52.2297, LON=21.0122;
+function el(id){return document.getElementById(id);}
+function request(url,done){
+ var x=new XMLHttpRequest();
+ x.onreadystatechange=function(){if(x.readyState===4){if(x.status>=200&&x.status<300){try{done(null,JSON.parse(x.responseText));}catch(e){done(e);}}else{done(new Error("HTTP "+x.status));}}};
+ x.open("GET",url,true);x.send(null);
+}
+function pad(n){return n<10?"0"+n:n;}
+function labelTime(s){return s.substring(5,10)+" "+s.substring(11,16);}
+function weatherText(code){
+ if(code===0)return "Bezchmurnie";
+ if(code===1||code===2)return "Małe zachmurzenie";
+ if(code===3)return "Pochmurno";
+ if(code===45||code===48)return "Mgła";
+ if(code>=51&&code<=67)return "Mżawka lub deszcz";
+ if(code>=71&&code<=77)return "Śnieg";
+ if(code>=80&&code<=82)return "Przelotny deszcz";
+ if(code>=85&&code<=86)return "Przelotny śnieg";
+ if(code>=95)return "Burza";
+ return "Warunki zmienne";
+}
+function drawChart(id,values,times,unit,delta){
+ var svg=el(id), w=600,h=145,left=34,right=8,top=10,bottom=25;
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ var vals=[],i,min=1e9,max=-1e9,base=values[0];
+ for(i=0;i<values.length;i++){var v=Number(values[i]);if(!isFinite(v))continue;vals.push({v:delta?v-base:v,t:times[i]});min=Math.min(min,vals[vals.length-1].v);max=Math.max(max,vals[vals.length-1].v);}
+ if(vals.length<2){svg.appendChild(document.createTextNode("Brak wystarczających danych."));return;}
+ if(max-min<1){max+=0.5;min-=0.5;}
+ var padv=(max-min)*0.14;min-=padv;max+=padv;
+ function node(name,attrs,text){var n=document.createElementNS("http://www.w3.org/2000/svg",name);for(var k in attrs)n.setAttribute(k,attrs[k]);if(text)n.appendChild(document.createTextNode(text));svg.appendChild(n);}
+ for(i=0;i<4;i++){var y=top+(h-top-bottom)*i/3;var val=max-(max-min)*i/3;node("line",{x1:left,y1:y,x2:w-right,y2:y,"class":"grid"});node("text",{x:1,y:y+4},val.toFixed(1));}
+ var points="";
+ for(i=0;i<vals.length;i++){var x=left+(w-left-right)*i/(vals.length-1);var yy=top+(h-top-bottom)*(max-vals[i].v)/(max-min);points+=(i?" ":"")+x.toFixed(1)+","+yy.toFixed(1);}
+ node("polyline",{points:points,"class":"line"});
+ node("text",{x:left,y:h-5},labelTime(vals[0].t));
+ node("text",{x:w-right,y:h-5,"text-anchor":"end"},labelTime(vals[vals.length-1].t));
+ node("text",{x:w-right,y:top+10,"text-anchor":"end"},(delta?(values[values.length-1]-base>=0?"+":"")+(values[values.length-1]-base).toFixed(1):"")+" "+unit);
+}
+function loadWeather(){
+ el("status").innerHTML="Pobieranie danych pogodowych…";
+ var url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,pressure_msl&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,pressure_msl&past_days=2&forecast_days=1&timezone=Europe%2FWarsaw";
+ request(url,function(err,d){
+  if(err||!d||!d.hourly){el("status").innerHTML="Nie udało się pobrać danych. Sprawdź Wi-Fi i wybierz Odśwież.";return;}
+  var c=d.current||{},h=d.hourly,t=h.time,now=new Date(),cut=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+"T"+pad(now.getHours())+":00";
+  var end=-1,i;for(i=0;i<t.length;i++){if(t[i]<=cut)end=i;}
+  if(end<0)end=t.length-1;
+  var start=Math.max(0,end-47),times=t.slice(start,end+1),temps=h.temperature_2m.slice(start,end+1),press=h.pressure_msl.slice(start,end+1);
+  el("temperature").innerHTML=(c.temperature_2m!==undefined?Number(c.temperature_2m).toFixed(1):"—")+"°C";
+  el("description").innerHTML=weatherText(Number(c.weather_code));
+  el("feels").innerHTML="Odczuwalna: "+(c.apparent_temperature!==undefined?Number(c.apparent_temperature).toFixed(1)+"°C":"—");
+  el("wind").innerHTML=c.wind_speed_10m!==undefined?Math.round(c.wind_speed_10m):"—";
+  el("humidity").innerHTML=c.relative_humidity_2m!==undefined?Math.round(c.relative_humidity_2m)+"%":"—";
+  el("pressure").innerHTML=c.pressure_msl!==undefined?Math.round(c.pressure_msl):"—";
+  el("rain").innerHTML=c.precipitation!==undefined?Number(c.precipitation).toFixed(1):"—";
+  drawChart("tempChart",temps,times,"°C",false);
+  drawChart("pressureChart",press,times,"hPa",true);
+  el("updated").innerHTML="Aktualizacja: "+pad(now.getHours())+":"+pad(now.getMinutes());
+  el("status").innerHTML="Dane pobrane. Zakres wykresów: 48 godzin.";
+ });
+}
+loadWeather();
+setInterval(loadWeather,1800000);
+</script>
+</body>
+</html>
