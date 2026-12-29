@@ -6,29 +6,29 @@
 <title>Stacja pogodowa — Warszawa</title>
 <style>
 html,body{margin:0;padding:0;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
-body{max-width:760px;margin:0 auto;padding:14px 18px 20px}
-header{border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
-h1{font-size:25px;margin:0;letter-spacing:1px}
+body{max-width:760px;margin:0 auto;padding:5px 10px 8px}
+header{border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:4px}
+h1{font-size:21px;margin:0;letter-spacing:1px}
 .small{font-size:13px}
 .muted{color:#444}
-.top{display:table;width:100%;margin:12px 0}
+.top{display:table;width:100%;margin:5px 0}
 .temp,.conditions{display:table-cell;vertical-align:middle}
-.temp{font-size:48px;font-weight:bold;width:52%}
-.conditions{text-align:right;font-size:16px}
-.stats{border-top:1px solid #777;border-bottom:1px solid #777;padding:9px 0;margin:10px 0;display:table;width:100%}
-.stat{display:table-cell;text-align:center;width:25%;font-size:14px}
-.stat b{display:block;font-size:18px;margin-bottom:3px}
-h2{font-size:18px;margin:16px 0 4px;border-bottom:1px solid #777;padding-bottom:4px}
-.chart{width:100%;height:180px;display:block}
+.temp{font-size:32px;font-weight:bold;width:34%}
+.conditions{text-align:right;font-size:32px;line-height:1.08;width:66%}
+.stats{border-top:1px solid #777;border-bottom:1px solid #777;padding:5px 0;margin:5px 0;display:table;width:100%}
+.stat{display:table-cell;text-align:center;width:25%;font-size:12px}
+.stat b{display:block;font-size:16px;margin-bottom:2px}
+h2{font-size:16px;margin:7px 0 2px;border-bottom:1px solid #777;padding-bottom:2px}
+.chart{width:100%;height:142px;display:block}
 .chart text{font-family:Arial,Helvetica,sans-serif;fill:#000;font-size:10px}
 .chart .grid{stroke:#999;stroke-width:1;stroke-dasharray:3 3}
 .chart .line{fill:none;stroke:#000;stroke-width:2.5}
 .chart .zero{stroke:#000;stroke-width:1}
-.legend{font-size:12px;margin:0 0 6px}
-.note{font-size:11px;color:#444;margin-top:12px;border-top:1px solid #777;padding-top:7px}
-#status{font-size:13px;margin:8px 0}
-button{font-size:15px;background:#fff;color:#000;border:1px solid #000;padding:7px 12px}
-@media (max-width:500px){body{padding:10px}.temp{font-size:42px}.stat b{font-size:16px}}
+.legend{font-size:11px;margin:0 0 1px}
+.note{font-size:10px;color:#444;margin-top:5px;border-top:1px solid #777;padding-top:3px}
+#status{font-size:11px;margin:3px 0}
+button{font-size:13px;background:#fff;color:#000;border:1px solid #000;padding:4px 8px}
+@media (max-width:500px){body{padding:5px 8px}.temp{font-size:30px}.conditions{font-size:26px}.stat b{font-size:15px}.chart{height:132px}}
 </style>
 </head>
 <body>
@@ -38,7 +38,7 @@ button{font-size:15px;background:#fff;color:#000;border:1px solid #000;padding:7
 </header>
 <div class="top">
  <div class="temp" id="temperature">—°C</div>
- <div class="conditions"><div id="description">Pobieranie prognozy</div><div class="small" id="feels">Odczuwalna: —</div></div>
+ <div class="conditions"><div id="description">Pobieranie prognozy</div><div id="feels">Odczuwalna: —</div></div>
 </div>
 <div class="stats">
  <div class="stat"><b id="wind">—</b>WIATR m/s</div>
@@ -51,10 +51,10 @@ button{font-size:15px;background:#fff;color:#000;border:1px solid #000;padding:7
 <svg id="tempChart" class="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
 <h2>Zmiana ciśnienia</h2>
 <div class="legend">Zmiana względem pierwszego punktu wykresu · hPa</div>
-<svg id="pressureChart" class="chart" viewBox="0 0 600 165" preserveAspectRatio="none"></svg>
+<svg id="pressureChart" class="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
 <h2>Wiatr</h2>
 <div class="legend">Kierunek</div>
-<svg id="windChart" class="chart" viewBox="0 0 600 165" preserveAspectRatio="none"></svg>
+<svg id="windChart" class="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
 <div id="status">Łączenie z serwisem pogodowym…</div>
 <button onclick="loadWeather()">Odśwież teraz</button>
 <div class="note">Dane modelowe Open-Meteo, lokalizacja: Warszawa. Wykres pokazuje przebieg modelu dla minionych godzin, a nie pomiar z prywatnego czujnika. Strona odświeża dane co 30 minut, jeśli pozostaje otwarta.</div>
