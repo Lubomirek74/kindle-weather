@@ -19,7 +19,7 @@ h1{font-size:25px;margin:0;letter-spacing:1px}
 .stat{display:table-cell;text-align:center;width:25%;font-size:14px}
 .stat b{display:block;font-size:18px;margin-bottom:3px}
 h2{font-size:18px;margin:16px 0 4px;border-bottom:1px solid #777;padding-bottom:4px}
-.chart{width:100%;height:165px;display:block}
+.chart{width:100%;height:180px;display:block}
 .chart text{font-family:Arial,Helvetica,sans-serif;fill:#000;font-size:10px}
 .chart .grid{stroke:#999;stroke-width:1;stroke-dasharray:3 3}
 .chart .line{fill:none;stroke:#000;stroke-width:2.5}
@@ -41,19 +41,19 @@ button{font-size:15px;background:#fff;color:#000;border:1px solid #000;padding:7
  <div class="conditions"><div id="description">Pobieranie prognozy</div><div class="small" id="feels">Odczuwalna: —</div></div>
 </div>
 <div class="stats">
- <div class="stat"><b id="wind">—</b>WIATR km/h · RUMB</div>
+ <div class="stat"><b id="wind">—</b>WIATR m/s</div>
  <div class="stat"><b id="humidity">—</b>WILGOTNOŚĆ</div>
  <div class="stat"><b id="pressure">—</b>CIŚNIENIE hPa</div>
  <div class="stat"><b id="rain">—</b>OPAD mm</div>
 </div>
-<h2>Temperatura · ostatnie 48 godzin</h2>
+<h2>Temperatura</h2>
 <div class="legend">Temperatura powietrza na wysokości 2 m · °C</div>
-<svg id="tempChart" class="chart" viewBox="0 0 600 145" preserveAspectRatio="none"></svg>
-<h2>Zmiana ciśnienia · ostatnie 48 godzin</h2>
+<svg id="tempChart" class="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+<h2>Zmiana ciśnienia</h2>
 <div class="legend">Zmiana względem pierwszego punktu wykresu · hPa</div>
 <svg id="pressureChart" class="chart" viewBox="0 0 600 165" preserveAspectRatio="none"></svg>
-<h2>Wiatr · ostatnie 48 godzin</h2>
-<div class="legend">Prędkość · km/h; strzałka wskazuje kierunek, z którego wieje wiatr · 16 rumbów</div>
+<h2>Wiatr</h2>
+<div class="legend">Kierunek</div>
 <svg id="windChart" class="chart" viewBox="0 0 600 165" preserveAspectRatio="none"></svg>
 <div id="status">Łączenie z serwisem pogodowym…</div>
 <button onclick="loadWeather()">Odśwież teraz</button>
@@ -96,7 +96,7 @@ function xAxis(svg,times,left,right,w,h,bottom,top){
  }
 }
 function drawChart(id,values,times,unit,delta){
- var svg=el(id),w=600,h=165,left=34,right=8,top=10,bottom=32;chartBase(svg);
+ var svg=el(id),w=600,h=180,left=34,right=8,top=10,bottom=38;chartBase(svg);
  var vals=[],i,min=1e9,max=-1e9,base=Number(values[0]);
  for(i=0;i<values.length;i++){var v=Number(values[i]);if(!isFinite(v))continue;vals.push({v:delta?v-base:v,t:times[i],index:i});min=Math.min(min,vals[vals.length-1].v);max=Math.max(max,vals[vals.length-1].v);}
  if(vals.length<2){svgNode(svg,"text",{x:10,y:30},"Brak wystarczających danych.");return;}
@@ -108,7 +108,7 @@ function drawChart(id,values,times,unit,delta){
  svgNode(svg,"text",{x:w-right,y:top+10,"text-anchor":"end"},(delta?(Number(values[values.length-1])-base>=0?"+":"")+(Number(values[values.length-1])-base).toFixed(1):"")+" "+unit);
 }
 function drawWindChart(speeds,directions,times){
- var svg=el("windChart"),w=600,h=165,left=34,right=8,top=65,bottom=32;chartBase(svg);
+ var svg=el("windChart"),w=600,h=180,left=34,right=8,top=65,bottom=38;chartBase(svg);
  var max=0,i;for(i=0;i<speeds.length;i++){var v=Number(speeds[i]);if(isFinite(v))max=Math.max(max,v);}max=Math.max(5,Math.ceil(max/5)*5*1.12);
  for(i=0;i<3;i++){var y=top+(h-top-bottom)*i/2;svgNode(svg,"line",{x1:left,y1:y,x2:w-right,y2:y,"class":"grid"});svgNode(svg,"text",{x:1,y:y+4},(max*(1-i/2)).toFixed(0));}
  xAxis(svg,times,left,right,w,h,bottom,top);
@@ -138,7 +138,7 @@ function loadWeather(){
   el("temperature").innerHTML=(c.temperature_2m!==undefined?Number(c.temperature_2m).toFixed(1):"—")+"°C";
   el("description").innerHTML=weatherText(Number(c.weather_code));
   el("feels").innerHTML="Odczuwalna: "+(c.apparent_temperature!==undefined?Number(c.apparent_temperature).toFixed(1)+"°C":"—");
-  el("wind").innerHTML=(c.wind_speed_10m!==undefined?Math.round(c.wind_speed_10m):"—")+" "+windRose(c.wind_direction_10m);
+  el("wind").innerHTML=(c.wind_speed_10m!==undefined?Number(c.wind_speed_10m).toFixed(1):"—")+" "+windRose(c.wind_direction_10m);
   el("humidity").innerHTML=c.relative_humidity_2m!==undefined?Math.round(c.relative_humidity_2m)+"%":"—";
   el("pressure").innerHTML=c.pressure_msl!==undefined?Math.round(c.pressure_msl):"—";
   el("rain").innerHTML=c.precipitation!==undefined?Number(c.precipitation).toFixed(1):"—";
@@ -146,7 +146,7 @@ function loadWeather(){
   drawChart("pressureChart",press,times,"hPa",true);
   drawWindChart(winds,dirs,times);
   el("updated").innerHTML="Aktualizacja: "+pad(now.getHours())+":"+pad(now.getMinutes());
-  el("status").innerHTML="Dane pobrane. Zakres wykresów: 48 godzin. Oś czasu: co 3 godziny; data oznacza zmianę doby.";
+  el("status").innerHTML="Dane pobrane. Oś czasu: co 3 godziny; data oznacza zmianę doby.";
  });
 }
 loadWeather();
